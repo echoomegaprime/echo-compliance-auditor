@@ -142,10 +142,19 @@ function errorResponse(message: string, status: number, details?: unknown): Resp
 
 // ─── Auth Middleware ─────────────────────────────────────────────────────────
 
+function constantTimeTokenEqual(presented: string, expected: string): boolean {
+  const length = Math.max(presented.length, expected.length);
+  let mismatch = presented.length ^ expected.length;
+  for (let index = 0; index < length; index += 1) {
+    mismatch |= (presented.charCodeAt(index) || 0) ^ (expected.charCodeAt(index) || 0);
+  }
+  return mismatch === 0;
+}
+
 function requireAuth(c: { req: { header: (name: string) => string | undefined }; env: Env }): boolean {
   if (!c.env.ECHO_API_KEY) return false;
-  const key = c.req.header('X-Echo-API-Key');
-  return key === c.env.ECHO_API_KEY;
+  const key = c.req.header('X-Echo-API-Key') || '';
+  return Boolean(key) && constantTimeTokenEqual(key, c.env.ECHO_API_KEY);
 }
 
 // ─── Default Policies ────────────────────────────────────────────────────────
