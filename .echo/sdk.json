@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "name": "echo-compliance-auditor",
+  "capabilities": [
+    "echo.compliance_auditor.audit_check",
+    "echo.compliance_auditor.audit_report"
+  ],
+  "entrypoints": ["scripts/certforge_journey.py"],
+  "data_classification": "private",
+  "network": "none"
+}
